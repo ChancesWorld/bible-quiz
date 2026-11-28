@@ -1,16 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14204a">
+<meta name="description" content="A fun Bible trivia game — play solo or with friends on your phones.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bible Quiz">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Bible Quiz</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main id="app" aria-live="polite"></main>
+<noscript><p style="padding:20px;color:#fff">Bible Quiz needs JavaScript turned on.</p></noscript>
 <script src="questions.js"></script>
 <script src="shared.js"></script>
+<script src="fx.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
