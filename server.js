@@ -163,7 +163,28 @@ function readBody(req) {
 }
 const json = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
 
+// Song list comes straight from jw.org's public media service (we only pass along the
+// links; the audio streams from jw.org's own servers, nothing is copied or re-hosted).
+let songCache = { at: 0, list: [] };
+async function getSongs() {
+  if (songCache.list.length && Date.now() - songCache.at < 12 * 3600 * 1000) return songCache.list;
+  try {
+    const r = await fetch('https://b.jw-cdn.org/apis/pub-media/GETPUBMEDIALINKS?output=json&pub=sjjm&fileformat=MP3&alllangs=0&langwritten=E&txtCMSLang=E');
+    const j = await r.json();
+    const seen = new Set();
+    const list = [];
+    for (const f of (j.files && j.files.E && j.files.E.MP3) || []) {
+      if (!f.file || !f.file.url || !/^https:\/\/[\w.-]*jw-cdn\.org\//.test(f.file.url) || seen.has(f.track) || /audio description/i.test(f.title || '')) continue;
+      seen.add(f.track);
+      list.push({ n: f.track, title: String(f.title || '').replace(/^\d+\.\s*/, ''), url: f.file.url });
+    }
+    if (list.length) songCache = { at: Date.now(), list };
+  } catch {}
+  return songCache.list;
+}
+
 async function api(req, res, url) {
+  if (req.method === 'GET' && url.pathname === '/api/songs') return json(res, 200, await getSongs());
   if (req.method === 'GET' && url.pathname === '/api/events') {
     const room = rooms.get((url.searchParams.get('code') || '').toUpperCase());
     const p = room && room.players.get(url.searchParams.get('pid'));

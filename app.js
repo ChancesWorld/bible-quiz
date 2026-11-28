@@ -334,6 +334,40 @@
     if (cd && room && room.reveal) cd.textContent = Math.max(0, Math.ceil((room.reveal.nextAt - (Date.now() + offset)) / 1000));
   }, 100);
 
+  // ---------- background music: songs streamed from jw.org, shuffled and rotating ----------
+  const music = { list: [], i: 0, audio: null, on: store.get('bq_music', true), started: false };
+  function musicUI() {
+    let el = $('#music');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'music';
+      el.innerHTML = '<button id="mtoggle" aria-label="Music on/off"></button><button id="mskip" aria-label="Next song">⏭</button><span id="mtitle"></span>';
+      document.body.appendChild(el);
+      $('#mtoggle').onclick = () => { music.on = !music.on; store.set('bq_music', music.on); music.on ? playSong() : music.audio.pause(); musicUI(); };
+      $('#mskip').onclick = () => { music.on = true; store.set('bq_music', true); nextSong(); };
+    }
+    $('#mtoggle').textContent = music.on ? '🎵' : '🔇';
+    $('#mtitle').textContent = music.on && music.started && music.list[music.i] ? '♪ ' + music.list[music.i].title : '';
+  }
+  function nextSong() { music.i = (music.i + 1) % music.list.length; playSong(); }
+  function playSong() {
+    const s = music.list[music.i]; if (!s) return;
+    music.audio.src = s.url; music.audio.volume = 0.25;
+    music.audio.play().then(() => { music.started = true; musicUI(); }).catch(() => {});
+  }
+  async function initMusic() {
+    if (isFile) return;
+    try { music.list = S.shuffle(await (await fetch('/api/songs')).json()); } catch {}
+    if (!music.list.length) return;
+    music.audio = new Audio(); music.audio.preload = 'none';
+    music.audio.addEventListener('ended', nextSong);
+    music.audio.addEventListener('error', () => setTimeout(nextSong, 500));
+    musicUI();
+    // browsers only allow sound after a tap, so start on the first tap anywhere
+    const first = () => { document.removeEventListener('pointerdown', first); if (music.on && !music.started) playSong(); };
+    document.addEventListener('pointerdown', first);
+  }
+  initMusic();
+
   // ---------- start ----------
   if (session && !isFile) connect(); else home();
 })();
