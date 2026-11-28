@@ -103,4 +103,13 @@ input:disabled { opacity: .6; }
 #music button:active { background: rgba(255,255,255,.15); }
 #mtitle { font-size: .75rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 38vw; padding-right: 8px; }
 #mtitle:empty { display: none; }
+.scores { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.scores th { color: var(--muted); font-size: .75rem; text-transform: uppercase; text-align: right; padding: 8px 4px; font-weight: 600; }
+.scores th:nth-child(2), .scores td:nth-child(2) { text-align: left; }
+.scores td { padding: 7px 4px; text-align: right; border-top: 1px solid var(--line); }
+.scores td:nth-child(2) { display: flex; align-items: center; gap: 8px; overflow: hidden; }
+.scores td:nth-child(2) span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scores .av { width: 26px; height: 26px; font-size: .8rem; }
+.scores tr.me td { background: rgba(244,201,93,.12); }
+.scores td:first-child, .scores th:first-child { width: 28px; text-align: center; color: var(--muted); }
 @media (min-width: 520px) { .q { font-size: 1.6rem; } }

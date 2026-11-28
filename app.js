@@ -267,7 +267,15 @@
     app.innerHTML = `
       <div class="hero"><div class="logo">🏆</div><h1>Final results</h1></div>
       <div class="podium">${order.map((p) => { const rank = top.indexOf(p); return `<div class="p${rank + 1}"><div class="medal">${medal[rank]}</div><div class="pn">${esc(p.name)}</div><b>${p.score}</b></div>`; }).join('')}</div>
-      <div class="players">${room.players.map((p, i) => plRow(p, i, `<span class="sc">${p.score}</span><span class="small" style="margin-left:6px">${p.correct}/${room.n}</span>`)).join('')}</div>
+      <label class="lbl">Everyone's scores</label>
+      <div class="card" style="padding:6px 10px">
+        <table class="scores"><thead><tr><th>#</th><th>Player</th><th>Score</th><th>Correct</th><th>%</th></tr></thead><tbody>
+        ${room.players.map((p, i) => {
+          const rank = i > 0 && room.players[i - 1].score === p.score ? '–' : i + 1;
+          const pct = room.n ? Math.round((100 * p.correct) / room.n) : 0;
+          return `<tr class="${p.id === room.you ? 'me' : ''}"><td>${rank}</td><td>${avatar(p.name)} <span>${esc(p.name)}${p.id === room.hostId ? ' 👑' : ''}</span></td><td><b>${p.score}</b></td><td>${p.correct}/${room.n}</td><td>${pct}%</td></tr>`;
+        }).join('')}
+        </tbody></table></div>
       ${isHost ? '<button class="btn primary big" data-act="again">Play again</button>' : '<p class="small">Waiting for the host…</p>'}
       <button class="btn ghost" data-act="leave">Leave room</button>`;
   }
